@@ -8,10 +8,11 @@ RUN go mod download
 
 COPY . .
 
-ARG TARGETOS=linux
-ARG TARGETARCH=amd64
-RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -trimpath -ldflags="-s -w" -o /out/netdevs .
+ARG TARGETOS
+ARG TARGETARCH
+RUN echo "Building netdevs for ${TARGETOS:-linux}/${TARGETARCH:-amd64}" \
+    && CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} \
+       go build -trimpath -ldflags="-s -w" -o /out/netdevs .
 
 FROM alpine:3
 RUN apk add --no-cache ca-certificates tzdata \
