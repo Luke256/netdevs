@@ -1,0 +1,18 @@
+services:
+  netdevs:
+    image: ghcr.io/luke256/netdevs:latest
+    container_name: netdevs
+    restart: unless-stopped
+    # ホストLANのARPテーブル(netlink)参照およびUDP送信に必要
+    network_mode: host
+    environment:
+      - TZ=Asia/Tokyo
+      - NETDEVS_ADDR=:8080
+      - NETDEVS_DB=/data/data.db
+      - NETDEVS_SUBNET=192.168.10.0/24
+      - NETDEVS_CACHE_TTL=30s
+    volumes:
+      - netdevs-data:/data
+
+volumes:
+  netdevs-data:

@@ -1,0 +1,15 @@
+# Binaries
+netdevs
+netdevs.exe
+*.exe
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+data/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

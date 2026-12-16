@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>netdevs — Network Device Monitor</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-dot" id="liveDot"></span>
+          <h1>netdevs</h1>
+        </div>
+        <span class="chip chip-mono" id="subnetBadge">-</span>
+      </div>
+      <div class="topbar-right">
+        <span class="oui-meta" id="ouiMeta">OUI: 読み込み中...</span>
+        <button class="btn btn-secondary btn-sm" id="updateOuiBtn" type="button">OUI更新</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="scan" role="tab" aria-selected="true" type="button">
+        ネットワークスキャン
+        <span class="tab-count" id="scanTabCount">0</span>
+      </button>
+      <button class="tab" data-tab="known" role="tab" aria-selected="false" type="button">
+        Known デバイス管理
+        <span class="tab-count" id="knownTabCount">0</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- Tab 1: Live Network Scan -->
+      <section class="panel active" id="panel-scan" role="tabpanel">
+        <div class="scan-header card">
+          <div class="scan-controls">
+            <button class="btn btn-primary" id="scanBtn" type="button">
+              <span class="spinner hidden" id="scanSpinner"></span>
+              <span id="scanBtnText">スキャン実行</span>
+            </button>
+            <div class="scan-status-wrap">
+              <div class="scan-status-line">
+                <span class="status-text" id="scanStatusText">待機中</span>
+                <span class="cache-badge hidden" id="cacheBadge"></span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-bar" id="scanProgressBar" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="error-banner hidden" id="scanErrorBanner"></div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">検出デバイス</div>
+            <div class="stat-value" id="statTotal">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Known</div>
+            <div class="stat-value stat-known" id="statKnown">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Unknown</div>
+            <div class="stat-value stat-unknown" id="statUnknown">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tracked</div>
+            <div class="stat-value stat-tracked" id="statTracked">0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <input type="search" id="scanSearch" class="search-input" placeholder="IP / MAC / ベンダー / ラベルで絞り込み...">
+            <div class="filter-group" id="scanFilters">
+              <button class="filter-btn active" data-filter="all" type="button">すべて</button>
+              <button class="filter-btn" data-filter="unknown" type="button">Unknown</button>
+              <button class="filter-btn" data-filter="known" type="button">Known</button>
+              <button class="filter-btn" data-filter="tracked" type="button">Tracked</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>IP</th>
+                  <th>MAC</th>
+                  <th>Vendor</th>
+                  <th>Label</th>
+                  <th>属性</th>
+                  <th class="col-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody id="scanTableBody">
+                <tr>
+                  <td colspan="6" class="empty-cell">スキャンを開始しています...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Known Device Management -->
+      <section class="panel" id="panel-known" role="tabpanel">
+        <div class="card">
+          <div class="toolbar">
+            <input type="search" id="knownSearch" class="search-input" placeholder="MAC / ラベル / ベンダーで検索...">
+            <div class="toolbar-right">
+              <div class="filter-group" id="knownFilters">
+                <button class="filter-btn active" data-filter="all" type="button">すべて</button>
+                <button class="filter-btn" data-filter="tracked" type="button">Tracked</button>
+                <button class="filter-btn" data-filter="untracked" type="button">非Tracked</button>
+              </div>
+              <button class="btn btn-primary btn-sm" id="addKnownBtn" type="button">+ デバイス登録</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Label</th>
+                  <th>MAC</th>
+                  <th>Vendor</th>
+                  <th>状態</th>
+                  <th>Tracked</th>
+                  <th class="col-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody id="knownTableBody">
+                <tr>
+                  <td colspan="6" class="empty-cell">読み込み中...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal for Add / Edit Known Device -->
+  <div class="modal-backdrop hidden" id="deviceModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Known デバイス登録</h2>
+        <button class="icon-btn" id="modalCloseBtn" type="button" aria-label="閉じる">&times;</button>
+      </div>
+      <form id="deviceForm">
+        <div class="form-group">
+          <label for="inputMac">MAC アドレス</label>
+          <input type="text" id="inputMac" class="mono" placeholder="aa:bb:cc:dd:ee:ff" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="inputLabel">ラベル</label>
+          <input type="text" id="inputLabel" placeholder="例: MacBook Pro / Living Room TV" autocomplete="off">
+        </div>
+        <div class="form-group form-checkbox">
+          <label class="checkbox-label">
+            <input type="checkbox" id="inputTracked" checked>
+            <span>Tracked（追跡対象にする）</span>
+          </label>
+        </div>
+        <div class="modal-error hidden" id="modalError"></div>
+        <div class="modal-footer">
+          <button class="btn btn-danger hidden" id="modalDeleteBtn" type="button">削除</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-secondary" id="modalCancelBtn" type="button">キャンセル</button>
+            <button class="btn btn-primary" id="modalSaveBtn" type="submit">保存</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
