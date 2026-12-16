@@ -434,7 +434,7 @@
       renderKnownTable();
       renderScanTable();
     } catch (err) {
-      showToast(`Knownデバイス取得失敗: ${err.message}`, "error");
+      showToast(`デバイス取得失敗: ${err.message}`, "error");
     }
   }
 
@@ -478,7 +478,7 @@
 
     if (filtered.length === 0) {
       const msg = all.length === 0
-        ? "Knownデバイスはまだ登録されていません"
+        ? "デバイスはまだ登録されていません"
         : "条件に一致するデバイスがありません";
       els.knownTableBody.innerHTML = `<tr><td colspan="6" class="empty-cell">${escapeHtml(msg)}</td></tr>`;
       return;
@@ -526,7 +526,7 @@
 
     if (existing) {
       state.editingMac = existing.mac;
-      els.modalTitle.textContent = "Known デバイス編集";
+      els.modalTitle.textContent = "デバイス編集";
       els.inputMac.value = existing.mac;
       els.inputMac.readOnly = true;
       els.inputLabel.value = existing.label || "";
@@ -534,7 +534,7 @@
       els.modalDeleteBtn.classList.remove("hidden");
     } else if (mac) {
       state.editingMac = null;
-      els.modalTitle.textContent = "検出デバイスを Known 登録";
+      els.modalTitle.textContent = "デバイス登録";
       els.inputMac.value = mac;
       els.inputMac.readOnly = true;
       els.inputLabel.value = "";
@@ -542,7 +542,7 @@
       els.modalDeleteBtn.classList.add("hidden");
     } else {
       state.editingMac = null;
-      els.modalTitle.textContent = "Known デバイス登録";
+      els.modalTitle.textContent = "デバイス登録";
       els.inputMac.value = "";
       els.inputMac.readOnly = false;
       els.inputLabel.value = "";
@@ -598,7 +598,7 @@
   async function deleteKnownDevice(mac) {
     const target = state.knownMap.get(mac);
     const display = target?.label ? `${target.label} (${mac})` : mac;
-    if (!confirm(`${display} をKnownデバイスから削除しますか？`)) {
+    if (!confirm(`${display} を削除しますか？`)) {
       return;
     }
 
