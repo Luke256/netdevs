@@ -19,6 +19,7 @@
     subnetBadge: document.getElementById("subnetBadge"),
     ouiMeta: document.getElementById("ouiMeta"),
     updateOuiBtn: document.getElementById("updateOuiBtn"),
+    themeSwitcher: document.getElementById("themeSwitcher"),
     scanTabCount: document.getElementById("scanTabCount"),
     knownTabCount: document.getElementById("knownTabCount"),
     scanBtn: document.getElementById("scanBtn"),
@@ -98,6 +99,52 @@
     }
     return data;
   }
+
+  // --- Theme ---
+  const THEME_STORAGE_KEY = "netdevs_theme";
+  const lightMedia = window.matchMedia("(prefers-color-scheme: light)");
+
+  function getThemePref() {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "light" || saved === "dark" || saved === "system") {
+        return saved;
+      }
+    } catch {}
+    return "system";
+  }
+
+  function applyTheme(pref) {
+    const resolved = pref === "system" ? (lightMedia.matches ? "light" : "dark") : pref;
+    document.documentElement.dataset.theme = resolved;
+    if (els.themeSwitcher) {
+      els.themeSwitcher.querySelectorAll("[data-theme-pref]").forEach((btn) => {
+        const active = btn.dataset.themePref === pref;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+  }
+
+  if (els.themeSwitcher) {
+    els.themeSwitcher.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-theme-pref]");
+      if (!btn) return;
+      const pref = btn.dataset.themePref;
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, pref);
+      } catch {}
+      applyTheme(pref);
+    });
+  }
+
+  lightMedia.addEventListener("change", () => {
+    if (getThemePref() === "system") {
+      applyTheme("system");
+    }
+  });
+
+  applyTheme(getThemePref());
 
   // --- Tabs ---
   document.querySelectorAll(".tab").forEach((btn) => {

@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>netdevs — Network Device Monitor</title>
+  <script>
+    (() => {
+      try {
+        const pref = localStorage.getItem("netdevs_theme") || "system";
+        const isLight = pref === "light" || (pref === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
+        document.documentElement.dataset.theme = isLight ? "light" : "dark";
+      } catch {}
+    })();
+  </script>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -19,6 +28,11 @@
       <div class="topbar-right">
         <span class="oui-meta" id="ouiMeta">OUI: 読み込み中...</span>
         <button class="btn btn-secondary btn-sm" id="updateOuiBtn" type="button">OUI更新</button>
+        <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="テーマ切替">
+          <button class="theme-btn" data-theme-pref="system" type="button" title="OS設定に合わせる">自動</button>
+          <button class="theme-btn" data-theme-pref="light" type="button" title="ライトテーマ">ライト</button>
+          <button class="theme-btn" data-theme-pref="dark" type="button" title="ダークテーマ">ダーク</button>
+        </div>
       </div>
     </header>
 
